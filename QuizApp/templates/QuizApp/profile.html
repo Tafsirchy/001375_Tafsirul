@@ -1,0 +1,88 @@
+{% extends 'QuizApp/base.html' %}
+
+{% block title %}Profile - QuizApp Portal{% endblock %}
+
+{% block content %}
+<div class="mx-auto mt-8 w-full max-w-md rounded-2xl border border-petrol-mid/30 bg-white p-8 shadow-sm">
+    <h1 class="text-center text-2xl font-bold">Account Settings</h1>
+    <p class="mt-2 text-center text-sm text-muted">Update your personal details and security information</p>
+    
+    <form method="POST" action="{% url 'QuizApp:profile' %}" class="mt-8">
+        {% csrf_token %}
+        
+        <div class="mb-5">
+            <label class="mb-1.5 block text-sm font-medium">Your Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ form.username.errors }}</p>
+            {% endif %}
+        </div>
+        <div class="mb-5">
+            <label class="mb-1.5 block text-sm font-medium">Email Address</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ form.email.errors }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="mb-5">
+            <label class="mb-1.5 block text-sm font-medium">Full Name</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ form.name.errors }}</p>
+            {% endif %}
+        </div>
+        <div class="mb-5">
+            <label class="mb-1.5 block text-sm font-medium">Class / Grade</label>
+            {{ form.classroom }}
+            {% if form.classroom.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ form.classroom.errors }}</p>
+            {% endif %}
+        </div>
+        <div class="mb-5">
+            <label class="mb-1.5 block text-sm font-medium">Age</label>
+            {{ form.age }}
+            {% if form.age.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ form.age.errors }}</p>
+            {% endif %}
+        </div>
+        <div class="mb-5">
+            <label class="mb-1.5 block text-sm font-medium">Gender</label>
+            {{ form.gender }}
+            {% if form.gender.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ form.gender.errors }}</p>
+            {% endif %}
+        </div>
+        <div class="mb-5">
+            <label class="mb-1.5 block text-sm font-medium">Institution / School</label>
+            {{ form.institution }}
+            {% if form.institution.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ form.institution.errors }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="mb-5">
+            <label class="mb-1.5 block text-sm font-medium">New Password <span class="font-normal text-muted">(optional)</span></label>
+            {{ form.new_password }}
+            {% if form.new_password.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ form.new_password.errors }}</p>
+            {% endif %}
+        </div>
+        <div class="mb-5">
+            <label class="mb-1.5 block text-sm font-medium">Confirm Password</label>
+            {{ form.confirm_password }}
+            {% if form.confirm_password.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ form.confirm_password.errors }}</p>
+            {% endif %}
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="mb-5 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+        
+        <button type="submit" class="mt-2 w-full rounded-lg bg-copper py-3 text-sm font-semibold text-white transition-colors hover:bg-copper-dark">Save Changes</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'QuizApp/base.html' %}
+
+{% block title %}Register - QuizApp Portal{% endblock %}
+
+{% block content %}
+<div class="mx-auto mt-8 w-full max-w-md rounded-2xl border border-petrol-mid/30 bg-white p-8 shadow-sm">
+    <h1 class="text-center text-2xl font-bold">Join QuizAppPortal</h1>
+    <p class="mt-2 text-center text-sm text-muted">Create your account to participate in Quiz, track your progress, and compete on the leaderboard.</p>
+    
+    <form method="POST" action="{% url 'QuizApp:register' %}" class="mt-8">
+        {% csrf_token %}
+        
+        <div class="mb-5">
+            <label class="mb-1.5 block text-sm font-medium">Choose a Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ form.username.errors }}</p>
+            {% endif %}
+        </div>
+        <div class="mb-5">
+            <label class="mb-1.5 block text-sm font-medium">Email Address</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ form.email.errors }}</p>
+            {% endif %}
+        </div>
+        <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+                <label class="mb-1.5 block text-sm font-medium">Create Password</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <p class="mt-1 text-xs text-red-600">{{ form.password.errors }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="mb-1.5 block text-sm font-medium">Confirm Password</label>
+                {{ form.confirm_password }}
+                {% if form.confirm_password.errors %}
+                    <p class="mt-1 text-xs text-red-600">{{ form.confirm_password.errors }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="mb-5 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+        
+        <button type="submit" class="mt-2 w-full rounded-lg bg-copper py-3 text-sm font-semibold text-white transition-colors hover:bg-copper-dark">Register & Log In</button>
+    </form>
+    
+    <p class="mt-6 text-center text-sm text-muted">
+        Already have an account? <a href="{% url 'QuizApp:login' %}" class="font-medium text-copper hover:text-copper-dark">Login here</a>
+    </p>
+</div>
+{% endblock %}

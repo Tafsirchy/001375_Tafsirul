@@ -1,0 +1,68 @@
+{% extends 'QuizApp/base.html' %}
+
+{% block title %}Dashboard - QuizApp Portal{% endblock %}
+
+{% block content %}
+<div class="mb-8 rounded-2xl bg-gradient-to-br from-petrol to-petrol-dark p-8 text-cream shadow-lg">
+    <h1 class="text-3xl font-extrabold">
+        Welcome back, {{ participant.name }}!
+    </h1>
+    <p class="mt-2 text-sm text-cream/80 sm:text-base">
+        {{ participant.institution }} &bull; Class {{ participant.classroom }} &bull; {{ participant.gender }}, {{ participant.age }} years old
+    </p>
+</div>
+
+<!-- Stats Dashboard -->
+<div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="rounded-xl border border-petrol-mid/30 bg-white p-6 text-center shadow-sm">
+        <div class="text-4xl font-extrabold text-copper">{{ total_attempts }}</div>
+        <div class="mt-1 text-xs font-semibold uppercase tracking-widest text-muted">Total QuizAppzes Attempted</div>
+    </div>
+    <div class="rounded-xl border border-petrol-mid/30 bg-white p-6 text-center shadow-sm">
+        <div class="text-4xl font-extrabold text-gold-dark">{{ avg_score }}</div>
+        <div class="mt-1 text-xs font-semibold uppercase tracking-widest text-muted">Average Score</div>
+    </div>
+</div>
+
+<!-- Available QuizAppzes Section -->
+<h2 class="mb-6 text-2xl font-bold">QuizAppzes</h2>
+<div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {% for item in QuizApp_data %}
+        <div class="flex flex-col rounded-xl border border-petrol-mid/30 bg-white p-6 shadow-sm transition-colors hover:border-copper/60 hover:shadow-[0_0_18px_rgba(193,80,46,0.15)]">
+            <div class="mb-2 text-xl font-bold">{{ item.QuizApp.title }}</div>
+            <div class="mb-5 flex-1 text-sm leading-relaxed text-muted">{{ item.QuizApp.description }}</div>
+            
+            <div class="mb-5 text-sm text-muted">
+                <div>Total Questions: <span class="font-semibold text-ink">{{ item.total_questions }}</span></div>
+                {% if item.has_taken %}
+                    <div class="mt-1">
+                        Best Score: <span class="font-semibold text-emerald-600">{{ item.best_score }}/{{ item.total_questions }}</span>
+                    </div>
+                    <div class="mt-1">
+                        Your Rank: <span class="font-semibold text-copper">#{{ item.position }}</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mt-auto flex items-center justify-between border-t border-petrol-mid/20 pt-4">
+                {% if item.has_taken %}
+                    <span class="rounded-full bg-gold/15 px-3 py-1 text-xs font-semibold text-gold-dark">Taken</span>
+                    <a href="{% url 'QuizApp:take_QuizApp' item.QuizApp.id %}" class="inline-block rounded-lg bg-copper px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-copper-dark">Retake</a>
+                {% else %}
+                    <span class="flex items-center gap-2 rounded-full bg-lime/10 px-3 py-1 text-xs font-semibold text-lime-dark">
+                        <span class="h-2 w-2 rounded-full bg-lime"></span> New
+                    </span>
+                    <a href="{% url 'QuizApp:take_QuizApp' item.QuizApp.id %}" class="inline-block rounded-lg bg-copper px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-copper-dark">Start QuizApp</a>
+                {% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-span-1 rounded-xl border border-petrol-mid/30 bg-white p-10 text-center shadow-sm sm:col-span-2 lg:col-span-3">
+            <p class="mb-6 text-muted">No QuizAppzes have been published yet. Please check back later!</p>
+            {% if user.is_staff %}
+                <a href="/admin/QuizApp/QuizApp/add/" target="_blank" class="inline-block rounded-lg bg-copper px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-copper-dark">Add a QuizApp in Admin Panel</a>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

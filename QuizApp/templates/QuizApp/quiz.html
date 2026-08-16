@@ -1,0 +1,137 @@
+{% extends 'QuizApp/base.html' %}
+
+{% block title %}Taking QuizApp: {{ QuizApp.title }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto w-full max-w-3xl rounded-2xl border border-petrol-mid/30 bg-white p-6 shadow-sm sm:p-8">
+    <div class="mb-6 flex items-center justify-between gap-4">
+        <h1 class="text-xl font-bold sm:text-2xl">{{ QuizApp.title }}</h1>
+        <span id="questionCounter" class="text-sm font-semibold text-muted">Question No 1 of {{ questions|length }}</span>
+    </div>
+    
+    <div class="mb-8 h-2 w-full overflow-hidden rounded-full bg-cream">
+        <div class="h-full rounded-full bg-copper transition-colors" id="progressBar" style="width: 0%;"></div>
+    </div>
+
+    <form method="POST" id="QuizAppForm">
+        {% csrf_token %}
+        
+        {% for q in questions %}
+            <div class="QuizApp-question-card {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}">
+                <div class="mb-6 text-lg font-semibold">{{ forloop.counter }}. {{ q.question }}</div>
+                
+                <div class="mb-8 space-y-3">
+                    {% for opt in q.options %}
+                        <div class="relative">
+                            <input type="radio" name="question_{{ q.id }}" id="opt_{{ opt.id }}" value="{{ opt.id }}" class="peer sr-only" required>
+                            <label for="opt_{{ opt.id }}" class="block cursor-pointer rounded-lg border-2 border-petrol-mid/30 bg-cream px-5 py-3.5 text-sm font-medium transition-colors hover:border-copper/60 peer-checked:border-copper peer-checked:bg-copper/10">
+                                {{ opt.option }}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+
+        <div class="flex items-center justify-between gap-3">
+            <button type="button" class="rounded-lg border border-petrol-mid/30 bg-white px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-cream" id="prevBtn" style="display: none;">Previous Question</button>
+            <div class="ml-auto flex gap-3">
+                <button type="button" class="rounded-lg bg-copper px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-copper-dark" id="nextBtn">Next Question</button>
+                <button type="submit" class="rounded-lg bg-copper px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-copper-dark" id="submitBtn" style="display: none;">Submit My Answers</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.QuizApp-question-card');
+        const totalQuestions = cards.length;
+        let currentIndex = 0;
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const counter = document.getElementById('questionCounter');
+        const progressBar = document.getElementById('progressBar');
+
+        function updateUI() {
+            // Show/Hide cards
+            cards.forEach((card, idx) => {
+                if (idx === currentIndex) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+
+            // Update counter and progress bar
+            counter.textContent = `Question ${currentIndex + 1} of ${totalQuestions}`;
+            const progressPct = ((currentIndex + 1) / totalQuestions) * 100;
+            progressBar.style.width = `${progressPct}%`;
+
+            // Button visibility
+            if (currentIndex === 0) {
+                prevBtn.style.display = 'none';
+            } else {
+                prevBtn.style.display = 'block';
+            }
+
+            if (currentIndex === totalQuestions - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        // Initialize progress
+        updateUI();
+
+        nextBtn.addEventListener('click', function() {
+            // Check if user answered the current question
+            const currentCard = cards[currentIndex];
+            const radios = currentCard.querySelectorAll('input[type="radio"]');
+            let answered = false;
+            radios.forEach(radio => {
+                if (radio.checked) answered = true;
+            });
+
+            if (!answered) {
+                alert('Please select an answer before moving to the next question.');
+                return;
+            }
+
+            if (currentIndex < totalQuestions - 1) {
+                currentIndex++;
+                updateUI();
+            }
+        });
+
+        prevBtn.addEventListener('click', function() {
+            if (currentIndex > 0) {j
+                currentIndex--;
+                updateUI();
+            }
+        });
+
+        // Form submission check
+        document.getElementById('QuizAppForm').addEventListener('submit', function(e) {
+            const currentCard = cards[currentIndex];
+            const radios = currentCard.querySelectorAll('input[type="radio"]');
+            let answered = false;
+            radios.forEach(radio => {
+                if (radio.checked) answered = true;
+            });
+
+            if (!answered) {
+                e.preventDefault();
+                alert('Please select an answer before submitting your QuizApp.');
+            }
+        });
+    });
+</script>
+{% endblock %}
